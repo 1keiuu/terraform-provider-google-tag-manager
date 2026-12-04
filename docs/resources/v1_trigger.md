@@ -54,3 +54,14 @@ Manages a Google Tag Manager Trigger object through API v1.
 - `id` (String) Canonical API-relative resource path.
 - `path` (String) Canonical API-relative resource path.
 - `trigger_id` (String) The Trigger ID uniquely identifies the GTM Trigger.
+
+## Import
+
+Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+# Import with the API-relative path of the GTM object.
+terraform import gtm_v1_trigger.example accounts/123456/containers/789012/triggers/16
+```

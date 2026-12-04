@@ -45,3 +45,14 @@ Manages a Google Tag Manager Tag object through API v1.
 - `id` (String) Canonical API-relative resource path.
 - `path` (String) Canonical API-relative resource path.
 - `tag_id` (String) The Tag ID uniquely identifies the GTM Tag.
+
+## Import
+
+Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+# Import with the API-relative path of the GTM object.
+terraform import gtm_v1_tag.example accounts/123456/containers/789012/tags/13
+```

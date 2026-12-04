@@ -34,3 +34,14 @@ Manages a Google Tag Manager GtagConfig object through API v2.
 - `path` (String) Canonical API-relative resource path.
 - `tag_manager_url` (String) Auto generated link to the tag manager UI
 - `workspace_id` (String) Google tag workspace ID. Only used by GTM containers. Set to 0 otherwise.
+
+## Import
+
+Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+# Import with the API-relative path of the GTM object.
+terraform import gtm_google_tag_config.example accounts/123456/containers/789012/workspaces/3/gtag_config/12
+```

@@ -37,3 +37,14 @@ Manages a Google Tag Manager Transformation object through API v2.
 - `tag_manager_url` (String) Auto generated link to the tag manager UI
 - `transformation_id` (String) The Transformation ID uniquely identifies the GTM transformation.
 - `workspace_id` (String) GTM Workspace ID.
+
+## Import
+
+Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+# Import with the API-relative path of the GTM object.
+terraform import gtm_transformation.example accounts/123456/containers/789012/workspaces/3/transformations/15
+```

@@ -51,6 +51,12 @@ type fieldDefinition struct {
 	Computed    bool
 	Sensitive   bool
 	ForceNew    bool
+	// Returned is true for resource fields in the API object schema, so a
+	// missing value in a read response means GTM no longer stores it.
+	Returned bool
+	// KeepState plans the prior value instead of unknown. Only for computed
+	// identifiers that an update never changes.
+	KeepState bool
 }
 
 func resourceSchemaAttributes(spec ResourceSpec, document *discovery.Document) (map[string]resourceschema.Attribute, map[string]fieldDefinition, error) {
@@ -87,7 +93,7 @@ func resourceSchemaAttributes(spec ResourceSpec, document *discovery.Document) (
 	}
 	definitions := map[string]fieldDefinition{
 		"id": {
-			APIName: "id", Terraform: "id", Kind: fieldString, Computed: true,
+			APIName: "id", Terraform: "id", Kind: fieldString, Computed: true, KeepState: true,
 			Description: "Canonical API-relative resource path.",
 		},
 	}
@@ -102,7 +108,7 @@ func resourceSchemaAttributes(spec ResourceSpec, document *discovery.Document) (
 			Description: "Canonical API-relative path of the parent resource.",
 		}
 		definitions["path"] = fieldDefinition{
-			APIName: "path", Terraform: "path", Kind: fieldString, Computed: true,
+			APIName: "path", Terraform: "path", Kind: fieldString, Computed: true, KeepState: true,
 			Description: "Canonical API-relative resource path.",
 		}
 	}
@@ -120,9 +126,11 @@ func resourceSchemaAttributes(spec ResourceSpec, document *discovery.Document) (
 		definition.Required = required[apiName]
 		definition.Optional = !definition.Computed && !definition.Required
 		definition.ForceNew = spec.UpdateMethod == "" && !definition.Computed
-		if _, returnedByAPI := responseProperties[apiName]; definition.Optional && returnedByAPI {
+		_, definition.Returned = responseProperties[apiName]
+		if definition.Optional && definition.Returned {
 			definition.Computed = true
 		}
+		definition.KeepState = definition.Computed && !definition.Optional && isStableIdentifier(spec, apiName)
 		definitions[definition.Terraform] = definition
 	}
 
@@ -337,6 +345,9 @@ func resourceAttribute(definition fieldDefinition) resourceschema.Attribute {
 		if definition.ForceNew {
 			attribute.PlanModifiers = []planmodifier.String{stringplanmodifier.RequiresReplaceIfConfigured()}
 		}
+		if definition.KeepState {
+			attribute.PlanModifiers = append(attribute.PlanModifiers, stringplanmodifier.UseStateForUnknown())
+		}
 		return attribute
 	}
 }
@@ -433,6 +444,21 @@ func isComputedResourceField(spec ResourceSpec, name string, extra map[string]bo
 		return true
 	case "workspaceId":
 		return spec.Collection != "environments"
+	default:
+		return false
+	}
+}
+
+// isStableIdentifier lists computed fields that identify the object or link to
+// it. They are fixed at creation, unlike fingerprint, authorization fields and
+// tag IDs, which GTM changes after updates or other operations.
+func isStableIdentifier(spec ResourceSpec, name string) bool {
+	if name == spec.IDField {
+		return true
+	}
+	switch name {
+	case "accountId", "containerId", "workspaceId", "publicId", "tagManagerUrl":
+		return true
 	default:
 		return false
 	}

@@ -30,3 +30,14 @@ Manages a Google Tag Manager UserPermission object through API v2.
 - `account_id` (String) The Account ID uniquely identifies the GTM Account.
 - `id` (String) Canonical API-relative resource path.
 - `path` (String) Canonical API-relative resource path.
+
+## Import
+
+Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+# Import with the API-relative path of the GTM object.
+terraform import gtm_user_permission.example accounts/123456/user_permissions/987654321
+```

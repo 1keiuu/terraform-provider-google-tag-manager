@@ -38,3 +38,14 @@ Manages a Google Tag Manager Environment object through API v1.
 - `fingerprint` (String) The fingerprint of the GTM environment as computed at storage time. This value is recomputed whenever the environment is modified.
 - `id` (String) Canonical API-relative resource path.
 - `path` (String) Canonical API-relative resource path.
+
+## Import
+
+Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+# Import with the API-relative path of the GTM object.
+terraform import gtm_v1_environment.example accounts/123456/containers/789012/environments/5
+```

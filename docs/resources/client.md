@@ -38,3 +38,14 @@ Manages a Google Tag Manager Client object through API v2.
 - `path` (String) Canonical API-relative resource path.
 - `tag_manager_url` (String) Auto generated link to the tag manager UI
 - `workspace_id` (String) GTM Workspace ID.
+
+## Import
+
+Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+# Import with the API-relative path of the GTM object.
+terraform import gtm_client.example accounts/123456/containers/789012/workspaces/3/clients/10
+```

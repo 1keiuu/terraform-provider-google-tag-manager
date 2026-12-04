@@ -6,12 +6,62 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- Detect values removed in GTM. A refresh now sets fields that GTM no longer returns to null, so `terraform plan`
+  shows the difference from the configuration. Fields that hold their default value, such as `false` or `""`, are
+  not affected, because GTM omits them from responses.
+- Keep the configured text of `*_json` attributes when GTM returns the same JSON with different spacing or key
+  order. Formatted JSON, such as a heredoc, previously failed with "Provider produced inconsistent result after
+  apply".
+- Show `id`, `path`, object IDs such as `tag_id`, and `tag_manager_url` with their current values in update plans
+  instead of "known after apply".
+
+### Added
+
+- Example usage for containers, account settings, folders, built-in variables, triggers and tags, and import
+  instructions for every resource in the documentation. The existing examples were not shown before.
+- The discovery drift workflow writes the added and removed API methods, schemas and fields to the job summary.
+- A test that checks the embedded discovery documents against `internal/discovery/SHA256SUMS`.
+
+## [0.1.7] - 2026-11-15
+
+### Fixed
+
 - Preserve the prior state when a successful update returns values that cannot be stored in Terraform state.
 - Keep the prior state when an update fails, instead of saving the planned values with `id`, `path` and the other
   computed attributes null, which made every later refresh fail with `path "" does not provide path`.
+
+### Security
+
+- Update OpenTelemetry dependencies for the attribute length limit advisory.
+
+## [0.1.6] - 2026-11-14
+
+### Security
+
+- Use Go 1.26.11 / 1.27.4 to address GO-2026-6859, update golang.org/x/net
+  to v0.62.0 for GO-2026-6860 and GO-2026-6866, and update golang.org/x/crypto
+  to v0.59.0 to exclude the unmaintained OpenPGP packages covered by GO-2026-5932.
+
+## [0.1.5] - 2026-11-03
+
+### Security
+
+- Update golang.org/x/net to v0.60.0 and use Go 1.26.10 / 1.27.3 for builds
+  and CI to address HTTP/2 and certificate verification vulnerabilities.
+
+## [0.1.4] - 2026-11-03
+
+### Fixed
+
 - Preserve configured custom template data when GTM removes a leading UTF-8 BOM, rewrites JSON escaping, adds blank lines around
   JavaScript sections, or removes the terms-of-service header, preventing inconsistent apply results
   and recurring template data differences after refresh.
+
+## [0.1.1] - [0.1.3] - 2026-09-10
+
+Release workflow and documentation changes only.
+
+## [0.1.0] - 2026-09-10
 
 ### Added
 
@@ -21,12 +71,6 @@ All notable changes to this project are documented in this file.
 - Discovery coverage, HTTP contract, schema, and retry tests.
 
 ### Security
-
-- Use Go 1.26.11 / 1.27.4 to address GO-2026-6859, update golang.org/x/net
-  to v0.62.0 for GO-2026-6860 and GO-2026-6866, and update golang.org/x/crypto
-  to v0.59.0 to exclude the unmaintained OpenPGP packages covered by GO-2026-5932.
-- Update golang.org/x/net to v0.60.0 and use Go 1.26.10 / 1.27.3 for builds
-  and CI to address HTTP/2 and certificate verification vulnerabilities.
 
 - Restricted authenticated API requests to the canonical Google Tag Manager
   endpoint.

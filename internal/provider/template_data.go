@@ -1,36 +1,10 @@
 package provider
 
 import (
-	"context"
 	"encoding/json"
 	"regexp"
 	"strings"
-
-	"github.com/hashicorp/terraform-plugin-framework/diag"
 )
-
-// Keep the planned or prior spelling when GTM only rewrites template metadata.
-// This is resource-specific: data sources must return the actual API value.
-func (r *genericResource) writeResourceResponse(ctx context.Context, state attributeState, result map[string]any) diag.Diagnostics {
-	if r.spec.TypeName == "gtm_custom_template" {
-		if remote, ok := result["templateData"].(string); ok {
-			prior, diagnostics := stringAttribute(ctx, state, "template_data")
-			if diagnostics.HasError() {
-				return diagnostics
-			}
-			if templateDataEqual(prior, remote) {
-				// Do not change the API response map shared with the caller.
-				copy := make(map[string]any, len(result))
-				for key, value := range result {
-					copy[key] = value
-				}
-				copy["templateData"] = prior
-				result = copy
-			}
-		}
-	}
-	return writeResponse(ctx, state, r.definitions, result)
-}
 
 var templateSectionMarker = regexp.MustCompile(`(?m)^___[A-Z][A-Z0-9_]*___\r?$`)
 
