@@ -37,3 +37,14 @@ Manages a Google Tag Manager Zone object through API v2.
 - `tag_manager_url` (String) Auto generated link to the tag manager UI
 - `workspace_id` (String) GTM Workspace ID.
 - `zone_id` (String) The Zone ID uniquely identifies the GTM Zone.
+
+## Import
+
+Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+# Import with the API-relative path of the GTM object.
+terraform import gtm_zone.example accounts/123456/containers/789012/workspaces/3/zones/18
+```

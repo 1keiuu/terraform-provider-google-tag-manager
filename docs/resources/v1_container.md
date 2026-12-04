@@ -37,3 +37,14 @@ Creates and manages a Google Tag Manager Container under an existing Account thr
 - `id` (String) Canonical API-relative resource path.
 - `path` (String) Canonical API-relative resource path.
 - `public_id` (String) Container Public ID.
+
+## Import
+
+Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+# Import with the API-relative path of the GTM object.
+terraform import gtm_v1_container.example accounts/123456/containers/789012
+```

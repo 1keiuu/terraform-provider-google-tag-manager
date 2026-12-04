@@ -28,3 +28,14 @@ Manages a Google Tag Manager Folder object through API v1.
 - `folder_id` (String) The Folder ID uniquely identifies the GTM Folder.
 - `id` (String) Canonical API-relative resource path.
 - `path` (String) Canonical API-relative resource path.
+
+## Import
+
+Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+# Import with the API-relative path of the GTM object.
+terraform import gtm_v1_folder.example accounts/123456/containers/789012/folders/11
+```

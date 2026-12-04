@@ -40,3 +40,14 @@ Manages a Google Tag Manager Environment object through API v2.
 - `id` (String) Canonical API-relative resource path.
 - `path` (String) Canonical API-relative resource path.
 - `tag_manager_url` (String) Auto generated link to the tag manager UI
+
+## Import
+
+Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+# Import with the API-relative path of the GTM object.
+terraform import gtm_environment.example accounts/123456/containers/789012/environments/5
+```

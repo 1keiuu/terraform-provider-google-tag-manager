@@ -29,3 +29,14 @@ Manages settings for an existing Google Tag Manager Account through API v1. The 
 - `account_id` (String) The Account ID uniquely identifies the GTM Account.
 - `fingerprint` (String) The fingerprint of the GTM Account as computed at storage time. This value is recomputed whenever the account is modified.
 - `id` (String) Canonical API-relative resource path.
+
+## Import
+
+Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+# Import with the API-relative path of the GTM object.
+terraform import gtm_v1_account_settings.example accounts/123456
+```
