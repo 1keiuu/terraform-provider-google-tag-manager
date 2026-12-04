@@ -5,6 +5,9 @@
 *.tfstate.*
 .terraform/
 .terraform.lock.hcl
+*.tfvars
+*.tfvars.json
+client_secret*.json
 terraform-provider-google-tag-manager
 dist/
 !.github/actions/**/dist/
