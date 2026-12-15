@@ -20,12 +20,16 @@ jobs:
       - uses: 1keiuu/terraform-provider-google-tag-manager/.github/actions/checkout@03402088f48d96566a2c227db197dd2c364b0f13
         with:
           persist-credentials: false
+      - uses: ./.github/actions/setup-go
+        with:
+          go-version: "1.27.4"
+          cache: false
       - run: |
+          scripts/fetch-discovery.sh /tmp/discovery
           status=0
           for version in v1 v2; do
-            curl -fsSL "https://tagmanager.googleapis.com/\$discovery/rest?version=${version}" -o "/tmp/${version}.json"
-            if ! cmp -s "internal/discovery/${version}.json" "/tmp/${version}.json"; then
-              scripts/discovery-diff.sh "internal/discovery/${version}.json" "/tmp/${version}.json" >> "$GITHUB_STEP_SUMMARY"
+            if ! cmp -s "internal/discovery/${version}.json" "/tmp/discovery/${version}.json"; then
+              scripts/discovery-diff.sh "internal/discovery/${version}.json" "/tmp/discovery/${version}.json" >> "$GITHUB_STEP_SUMMARY"
               status=1
             fi
           done
