@@ -17,7 +17,7 @@ jobs:
     name: Compare discovery documents
     runs-on: ubuntu-24.04
     steps:
-      - uses: 1keiuu/terraform-provider-google-tag-manager/.github/actions/checkout@03402088f48d96566a2c227db197dd2c364b0f13
+      - uses: 1keiuu/terraform-provider-google-tag-manager/.github/actions/checkout@2f277a857af4f2a796b8a551013b0de16f19f39c
         with:
           persist-credentials: false
       - run: |
