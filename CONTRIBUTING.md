@@ -21,6 +21,12 @@ The provider bundles the official GTM v1 and v2 Discovery documents. Refresh
 them with `make update-discovery`. The coverage test fails if a method is added
 or removed without a corresponding resource, data source, or action.
 
+The documents are stored in normalized form (sorted keys, two-space indentation)
+because Google serves them with a different key order on each request. Both
+`make update-discovery` and the weekly `discovery-drift` workflow fetch them
+through `scripts/fetch-discovery.sh`, so a diff appears only when the API
+content changes. Do not edit the documents by hand.
+
 ## Live validation
 
 The automated suite exercises API contracts, pagination, actions, and resource
