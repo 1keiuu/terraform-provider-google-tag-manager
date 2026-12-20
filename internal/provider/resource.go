@@ -25,6 +25,7 @@ type genericResource struct {
 var _ resource.Resource = &genericResource{}
 var _ resource.ResourceWithConfigure = &genericResource{}
 var _ resource.ResourceWithImportState = &genericResource{}
+var _ resource.ResourceWithModifyPlan = &genericResource{}
 
 func newGenericResource(spec ResourceSpec) resource.Resource {
 	return &genericResource{spec: spec}
@@ -143,6 +144,9 @@ func (r *genericResource) Create(ctx context.Context, request resource.CreateReq
 	response.Diagnostics.Append(response.State.SetAttribute(ctx, path.Root("path"), resourcePath)...)
 	response.Diagnostics.Append(response.State.SetAttribute(ctx, path.Root("parent"), parent)...)
 	response.Diagnostics.Append(r.writeResourceResponse(ctx, &response.State, result, false)...)
+	if response.Private != nil {
+		response.Diagnostics.Append(r.recordConfiguredFields(ctx, request.Config, response.Private)...)
+	}
 }
 
 func (r *genericResource) Read(ctx context.Context, request resource.ReadRequest, response *resource.ReadResponse) {
@@ -209,11 +213,16 @@ func (r *genericResource) Update(ctx context.Context, request resource.UpdateReq
 	}
 	// GTM updates replace the whole object, so a field that is missing from the
 	// request is removed. Send the last known value of every field that the
-	// configuration leaves out.
+	// configuration leaves out, except those that were removed from it.
 	priorValues, currentDiagnostics := readFieldValues(ctx, request.State, r.definitions)
+	response.Diagnostics.Append(currentDiagnostics...)
+	removed, currentDiagnostics := r.removedFields(ctx, request.Config, request.Private)
 	response.Diagnostics.Append(currentDiagnostics...)
 	if response.Diagnostics.HasError() {
 		return
+	}
+	for _, name := range removed {
+		delete(priorValues, r.definitions[name].APIName)
 	}
 	if err := r.keepUnconfiguredFields(body, priorValues, method); err != nil {
 		response.Diagnostics.AddError("Unable to resolve GTM request schema", err.Error())
@@ -244,6 +253,9 @@ func (r *genericResource) Update(ctx context.Context, request resource.UpdateReq
 		return
 	}
 	response.State = updatedState
+	if response.Private != nil {
+		response.Diagnostics.Append(r.recordConfiguredFields(ctx, request.Config, response.Private)...)
+	}
 }
 
 func (r *genericResource) Delete(ctx context.Context, request resource.DeleteRequest, response *resource.DeleteResponse) {
@@ -348,6 +360,9 @@ func (r *genericResource) createAccountSettings(ctx context.Context, request res
 	response.Diagnostics.Append(response.State.SetAttribute(ctx, path.Root("id"), resourcePath)...)
 	response.Diagnostics.Append(response.State.SetAttribute(ctx, path.Root("path"), resourcePath)...)
 	response.Diagnostics.Append(writeResponse(ctx, &response.State, r.definitions, result)...)
+	if response.Private != nil {
+		response.Diagnostics.Append(r.recordConfiguredFields(ctx, request.Config, response.Private)...)
+	}
 }
 
 func (r *genericResource) readBuiltInVariable(ctx context.Context, request resource.ReadRequest, response *resource.ReadResponse) {

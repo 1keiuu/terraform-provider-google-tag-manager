@@ -5,10 +5,13 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"regexp"
+	"strings"
 	"sync"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
@@ -19,6 +22,10 @@ type replacingGTMObject struct {
 	object  map[string]any
 	keep    []string
 	updates []map[string]any
+	// defaults are stored when a request omits the field, like the defaults
+	// that GTM fills in.
+	defaults map[string]any
+	fail     bool
 }
 
 func (f *replacingGTMObject) ServeHTTP(response http.ResponseWriter, request *http.Request) {
@@ -27,7 +34,11 @@ func (f *replacingGTMObject) ServeHTTP(response http.ResponseWriter, request *ht
 	response.Header().Set("Content-Type", "application/json")
 	switch request.Method {
 	case http.MethodGet:
-	case http.MethodPut:
+	case http.MethodPost, http.MethodPut:
+		if f.fail {
+			http.Error(response, "test failure", http.StatusBadRequest)
+			return
+		}
 		var body map[string]any
 		if err := json.NewDecoder(request.Body).Decode(&body); err != nil {
 			http.Error(response, err.Error(), http.StatusBadRequest)
@@ -37,6 +48,9 @@ func (f *replacingGTMObject) ServeHTTP(response http.ResponseWriter, request *ht
 		replaced := map[string]any{"fingerprint": "two"}
 		for _, name := range f.keep {
 			replaced[name] = f.object[name]
+		}
+		for name, value := range f.defaults {
+			replaced[name] = value
 		}
 		for name, value := range body {
 			replaced[name] = value
@@ -176,5 +190,97 @@ resource "gtm_account_settings" "test" {
 				return nil
 			},
 		}},
+	})
+}
+
+func TestRemovedAttributesAreCleared(t *testing.T) {
+	fake := &replacingGTMObject{
+		keep: []string{"accountId", "containerId", "workspaceId", "tagId", "path"},
+		object: map[string]any{
+			"accountId": "1", "containerId": "2", "workspaceId": "3", "tagId": "4",
+			"path": "accounts/1/containers/2/workspaces/3/tags/4",
+		},
+		defaults: map[string]any{"tagFiringOption": "oncePerEvent"},
+	}
+	server := httptest.NewServer(fake)
+	defer server.Close()
+	config := func(attributes string) string {
+		return testProviderConfig() + `
+resource "gtm_tag" "test" {
+  parent = "accounts/1/containers/2/workspaces/3"
+  name   = "test"
+  type   = "html"
+` + attributes + `
+}
+`
+	}
+	planned := func(action plancheck.ResourceActionType) resource.ConfigPlanChecks {
+		return resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction("gtm_tag.test", action)}}
+	}
+	setInGTM := func(name string, value any) {
+		fake.mutex.Lock()
+		defer fake.mutex.Unlock()
+		fake.object[name] = value
+	}
+	setFail := func(fail bool) {
+		fake.mutex.Lock()
+		defer fake.mutex.Unlock()
+		fake.fail = fail
+	}
+	all := `
+  notes             = "note"
+  paused            = true
+  firing_trigger_id = ["9"]
+  tag_firing_option = "unlimited"
+  parameter_json    = jsonencode([{ key = "html", type = "template", value = "<b>a</b>" }])
+`
+	withoutNotes := strings.Replace(all, `notes             = "note"`, "", 1)
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testProviderFactories(server.URL),
+		Steps: []resource.TestStep{
+			{Config: config(all)},
+			{
+				// A failed update must not lose track of the removed attribute.
+				PreConfig:   func() { setFail(true) },
+				Config:      config(withoutNotes),
+				ExpectError: regexp.MustCompile("Unable to update GTM resource"),
+			},
+			{
+				PreConfig:        func() { setFail(false) },
+				Config:           config(withoutNotes),
+				ConfigPlanChecks: planned(plancheck.ResourceActionUpdate),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckNoResourceAttr("gtm_tag.test", "notes"),
+					resource.TestCheckResourceAttr("gtm_tag.test", "paused", "true"),
+					func(*terraform.State) error {
+						sent := fake.lastUpdate(t)
+						if _, ok := sent["notes"]; ok {
+							t.Errorf("removed notes were sent: %v", sent["notes"])
+						}
+						if sent["paused"] != true || sent["parameter"] == nil {
+							t.Errorf("configured fields are missing: %v", sent)
+						}
+						return nil
+					},
+				),
+			},
+			{
+				// GTM replaces a cleared value with its default.
+				Config:           config(""),
+				ConfigPlanChecks: planned(plancheck.ResourceActionUpdate),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckNoResourceAttr("gtm_tag.test", "parameter_json"),
+					resource.TestCheckNoResourceAttr("gtm_tag.test", "paused"),
+					resource.TestCheckNoResourceAttr("gtm_tag.test", "firing_trigger_id.#"),
+					resource.TestCheckResourceAttr("gtm_tag.test", "tag_firing_option", "oncePerEvent"),
+				),
+			},
+			{
+				// Values that the configuration never set are left alone.
+				PreConfig:        func() { setInGTM("notes", "from the GTM UI") },
+				Config:           config(""),
+				ConfigPlanChecks: planned(plancheck.ResourceActionNoop),
+			},
+		},
 	})
 }

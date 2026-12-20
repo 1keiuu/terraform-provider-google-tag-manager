@@ -15,9 +15,11 @@ All notable changes to this project are documented in this file.
 - Show `id`, `path`, object IDs such as `tag_id`, and `tag_manager_url` with their current values in update plans
   instead of "known after apply".
 - Keep optional values that the configuration leaves out when a resource is updated. Updates replace the whole GTM
-  object, so renaming an imported tag without `parameter_json` removed its parameters. To clear a value, set it to an
-  empty one, such as `""` or `"[]"`. When `type` changes, parameters and trigger conditions of the previous type are
-  not kept.
+  object, so renaming an imported tag without `parameter_json` removed its parameters. When `type` changes, parameters
+  and trigger conditions of the previous type are not kept.
+- Plan an update that clears an optional attribute after it is removed from the configuration. Previously the plan
+  showed no difference. This applies once the provider has created or updated the resource with this version; until
+  then, set the attribute to an empty value, such as `""` or `"[]"`, to clear it.
 - Keep the existing account settings that the configuration leaves out when `gtm_account_settings` is created.
 
 ### Added

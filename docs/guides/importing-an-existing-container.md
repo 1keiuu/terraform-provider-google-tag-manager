@@ -80,8 +80,15 @@ configuration and `-requests-per-second` for the command.
 
 ## Attributes that are not configured
 
-Optional attributes that the configuration leaves out keep their current value in
-GTM. To clear an attribute, set it to an empty value, such as `""` or `"[]"`.
+Optional attributes that were never in the configuration keep their current value
+in GTM. Removing an attribute that was in the configuration clears it: the plan
+shows an update with the new value as `(known after apply)`, because GTM can
+replace a cleared value with its default.
+
+The provider records which attributes are configured when it creates or updates an
+object. An import alone does not record them, and neither did provider versions
+up to 0.1.9. Until the first update of such an object, removing an attribute does
+not clear it. Set it to an empty value instead, such as `""` or `"[]"`.
 
 When `type` changes, `parameter_json` and the JSON attributes of a trigger are
 not kept, because they describe the previous type. Configure them for the new
