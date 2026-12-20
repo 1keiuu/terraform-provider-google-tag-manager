@@ -207,6 +207,18 @@ func (r *genericResource) Update(ctx context.Context, request resource.UpdateReq
 	if response.Diagnostics.HasError() {
 		return
 	}
+	// GTM updates replace the whole object, so a field that is missing from the
+	// request is removed. Send the last known value of every field that the
+	// configuration leaves out.
+	priorValues, currentDiagnostics := readFieldValues(ctx, request.State, r.definitions)
+	response.Diagnostics.Append(currentDiagnostics...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+	if err := r.keepUnconfiguredFields(body, priorValues, method); err != nil {
+		response.Diagnostics.AddError("Unable to resolve GTM request schema", err.Error())
+		return
+	}
 	result, err := r.data.client.Call(ctx, r.document, method, values, body)
 	if err != nil {
 		response.Diagnostics.AddError("Unable to update GTM resource", updateErrorMessage(err))
@@ -306,7 +318,8 @@ func (r *genericResource) createAccountSettings(ctx context.Context, request res
 		response.Diagnostics.AddError("Invalid account path", err.Error())
 		return
 	}
-	if _, err := r.data.client.Call(ctx, r.document, readMethod, values, nil); err != nil {
+	current, err := r.data.client.Call(ctx, r.document, readMethod, values, nil)
+	if err != nil {
 		response.Diagnostics.AddError("Unable to read existing GTM account", err.Error())
 		return
 	}
@@ -317,6 +330,10 @@ func (r *genericResource) createAccountSettings(ctx context.Context, request res
 	}
 	body, currentDiagnostics := r.requestBody(ctx, request.Plan, updateMethod)
 	response.Diagnostics.Append(currentDiagnostics...)
+	if err := r.keepUnconfiguredFields(body, current, updateMethod); err != nil {
+		response.Diagnostics.AddError("Unable to resolve GTM request schema", err.Error())
+		return
+	}
 	result, err := r.data.client.Call(ctx, r.document, updateMethod, values, body)
 	if err != nil {
 		response.Diagnostics.AddError("Unable to update GTM account settings", err.Error())
@@ -382,6 +399,38 @@ func (r *genericResource) requestBody(ctx context.Context, getter attributeGette
 		}
 	}
 	return body, diagnostics
+}
+
+// keepUnconfiguredFields adds the current values, by API name, of the optional
+// fields that the request body does not set. Fields that only GTM changes, such
+// as the fingerprint, are not added. When the type changes, fields that depend
+// on it are not added either, because they describe the previous type.
+func (r *genericResource) keepUnconfiguredFields(body, current map[string]any, method *discovery.Method) error {
+	if body == nil || method.Request == nil || method.Request.Ref == "" {
+		return nil
+	}
+	requestSchema, err := r.document.Schema(method.Request.Ref)
+	if err != nil {
+		return err
+	}
+	typeChanged := body["type"] != nil && current["type"] != nil && body["type"] != current["type"]
+	for _, definition := range r.definitions {
+		name := definition.APIName
+		if typeChanged && (name == "parameter" || (r.spec.SchemaRef == "Trigger" && definition.Kind == fieldJSON)) {
+			continue
+		}
+		property, accepted := requestSchema.Properties[name]
+		if !accepted || !definition.Optional || !definition.Computed || strings.HasPrefix(property.Description, "Read-only") {
+			continue
+		}
+		if _, configured := body[name]; configured {
+			continue
+		}
+		if value, ok := current[name]; ok && value != nil {
+			body[name] = value
+		}
+	}
+	return nil
 }
 
 func (r *genericResource) createdPath(parent string, result map[string]any) (string, error) {
