@@ -14,21 +14,21 @@
     "@actions/http-client": "4.0.1",
     "@actions/io": "3.0.2",
     "@actions/tool-cache": "4.0.0",
-    "semver": "7.8.5"
+    "semver": "7.8.6"
   },
   "devDependencies": {
-    "@vercel/ncc": "0.45.0",
-    "typescript": "6.0.3",
     "@types/node": "24.13.3",
-    "@types/semver": "7.7.1"
+    "@types/semver": "7.7.1",
+    "@vercel/ncc": "0.45.0",
+    "typescript": "6.0.3"
   },
   "overrides": {
     "undici@<7": "6.29.1",
     "brace-expansion@<2": "1.1.21",
     "brace-expansion@>=2 <3": "2.1.7",
     "brace-expansion@>=3 <6": "5.0.12",
-    "minimatch@>=7 <11.0.1": "11.0.2",
-    "fast-xml-parser@<5.12.0": "5.12.0"
+    "minimatch@>=7 <11.0.11": "11.0.11",
+    "fast-xml-parser@<5.12.1": "5.12.1"
   },
   "type": "module"
 }
