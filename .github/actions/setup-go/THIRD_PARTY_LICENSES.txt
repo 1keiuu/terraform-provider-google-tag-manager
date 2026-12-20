@@ -1406,7 +1406,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-node_modules/fast-xml-parser 5.12.0
+node_modules/fast-xml-parser 5.12.1
 License: MIT
 MIT License
 
@@ -1738,7 +1738,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-node_modules/minimatch 11.0.2
+node_modules/minimatch 11.0.11
 License: BlueOak-1.0.0
 # Blue Oak Model License
 
@@ -1850,7 +1850,7 @@ SOFTWARE.
 node_modules/proxy-agent-negotiate 1.1.0
 License: MIT
 
-node_modules/semver 7.8.5
+node_modules/semver 7.8.6
 License: ISC
 The ISC License
 

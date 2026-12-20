@@ -11,13 +11,13 @@
     "@actions/http-client": "4.0.1",
     "@actions/tool-cache": "4.0.0",
     "js-yaml": "5.4.2",
-    "semver": "7.8.5",
+    "semver": "7.8.6",
     "yargs": "18.2.0"
   },
   "devDependencies": {
+    "@types/node": "24.10.9",
     "@vercel/ncc": "0.45.0",
-    "typescript": "5.9.3",
-    "@types/node": "24.10.9"
+    "typescript": "5.9.3"
   },
   "type": "module"
 }

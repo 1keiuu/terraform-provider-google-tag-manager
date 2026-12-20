@@ -22,6 +22,10 @@ All notable changes to this project are documented in this file.
 - The discovery drift workflow writes the added and removed API methods, schemas and fields to the job summary.
 - A test that checks the embedded discovery documents against `internal/discovery/SHA256SUMS`.
 
+### Security
+
+- Use Go 1.26.12 / 1.27.5 and update golang.org/x/net to v0.64.0 to address GO-2026-7051 and GO-2026-7052.
+
 ## [0.1.7] - 2026-11-15
 
 ### Fixed

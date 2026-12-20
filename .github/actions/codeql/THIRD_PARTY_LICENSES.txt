@@ -6534,7 +6534,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-node_modules/fast-xml-parser 5.12.0
+node_modules/fast-xml-parser 5.12.1
 License: MIT
 MIT License
 
@@ -7097,7 +7097,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-node_modules/glob/node_modules/minimatch 11.0.8
+node_modules/glob/node_modules/minimatch 11.0.11
 License: BlueOak-1.0.0
 # Blue Oak Model License
 
@@ -8916,7 +8916,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-node_modules/node-forge 1.4.3
+node_modules/node-forge 1.4.4
 License: (BSD-3-Clause OR GPL-2.0)
 You may use the Forge project under the terms of either the BSD License or the
 GNU General Public License (GPL) Version 2.
@@ -9863,7 +9863,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-node_modules/readdir-glob/node_modules/minimatch 11.0.2
+node_modules/readdir-glob/node_modules/minimatch 11.0.11
 License: BlueOak-1.0.0
 # Blue Oak Model License
 
@@ -10073,7 +10073,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-node_modules/semver 7.8.5
+node_modules/semver 7.8.6
 License: ISC
 The ISC License
 
