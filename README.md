@@ -111,6 +111,21 @@ Invoke the action with Terraform:
 terraform apply -invoke=action.gtm_publish_container_version.production
 ```
 
+## Existing containers
+
+Adding the provider does not change an existing container. To manage its tags,
+triggers, variables and other workspace objects, export them as configuration
+with `import` blocks:
+
+```shell
+go run github.com/1keiuu/terraform-provider-google-tag-manager/cmd/gtm-export@latest \
+  -workspace accounts/123456/containers/789012/workspaces/3 \
+  -out ./gtm
+```
+
+See [Importing an Existing Container](docs/guides/importing-an-existing-container.md)
+for the import steps and the limits.
+
 ## API model
 
 Scalar values, enums, and primitive collections are represented as typed HCL
