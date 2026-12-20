@@ -114,6 +114,9 @@ encrypted remote backend and restrict access to state.
 
 ## Import resources
 
+To import a whole workspace, see
+[Importing an Existing Container](importing-an-existing-container.md).
+
 Import resources by their API-relative path.
 
 ```shell
