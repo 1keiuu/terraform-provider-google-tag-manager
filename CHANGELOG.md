@@ -30,6 +30,8 @@ All notable changes to this project are documented in this file.
 - Getting Started covers creating the Google Cloud project and local sign-in with your own OAuth client. The
   previous `gcloud auth application-default login --scopes` command was rejected by gcloud without the
   `cloud-platform` scope, and Google blocks the Tag Manager scopes for the default gcloud client.
+- A guide for running `terraform plan` and `terraform apply` from GitHub Actions with Workload Identity Federation,
+  including adding the service account to GTM with `gtm_user_permission`.
 - Example usage for containers, account settings, folders, built-in variables, triggers and tags, and import
   instructions for every resource in the documentation. The existing examples were not shown before.
 - The discovery drift workflow writes the added and removed API methods, schemas and fields to the job summary.

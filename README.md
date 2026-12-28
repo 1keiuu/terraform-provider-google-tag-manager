@@ -72,7 +72,8 @@ Federation should be configured through Application Default Credentials using
 `GOOGLE_APPLICATION_CREDENTIALS`. OAuth access tokens and service account
 impersonation are also supported. For local use, sign in with an OAuth client
 of your own: Google blocks the Tag Manager scopes for the default gcloud client.
-See [Authentication](docs/guides/getting-started.md#authentication).
+See [Authentication](docs/guides/getting-started.md#authentication). To run Terraform from GitHub
+Actions, see [Continuous Delivery](docs/guides/continuous-delivery.md).
 
 ```hcl
 resource "gtm_workspace" "site" {

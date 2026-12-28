@@ -100,11 +100,11 @@ For a short test, an OAuth access token also works: set it in
 
 ### CI
 
-In CI, use Workload Identity Federation or service account impersonation. Add
-the service account's email address as a user in Google Tag Manager and grant
-the Account and Container permissions required for the operations you will
-perform. If Google Tag Manager rejects the address as not matching a Google
-account, use an OAuth client as described above instead.
+In CI, use Workload Identity Federation or service account impersonation. See
+[Continuous Delivery with GitHub Actions](continuous-delivery.md) for a complete
+setup. The user management screen of Google Tag Manager can reject a service
+account's email address; add the service account with the `gtm_user_permission`
+resource instead.
 
 JSON configured through `credentials` or `GOOGLE_CREDENTIALS` must contain service
 account or authorized user credentials. Credential files and Workload Identity
