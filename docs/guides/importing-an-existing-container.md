@@ -19,6 +19,9 @@ they are.
 
 Try the steps below on a test container or a separate workspace first.
 
+Before you start, set up a Google Cloud project and authentication as described
+in [Getting Started](getting-started.md#google-cloud-project).
+
 ## Export a workspace
 
 The `gtm-export` command reads a workspace and writes the configuration and an
@@ -70,8 +73,12 @@ change, adjust the configuration before applying. Then import the objects:
 terraform apply
 ```
 
-After the import, you can delete `gtm_imports.tf`. Keep it if you want to repeat
-the import for another workspace, as described below.
+Check that `terraform plan` shows `No changes`, then delete `gtm_imports.tf`.
+While it exists, removing a resource from the configuration fails with
+`Configuration for import target does not exist` instead of deleting the object.
+Terraform suggests `-generate-config-out` in that message; do not use it, as
+described below. To repeat the import later, keep a copy under a name that does
+not end in `.tf`, such as `gtm_imports.tf.txt`; Terraform reads only `.tf` files.
 
 The default limit of 0.25 requests per second follows the standard GTM quota. A
 refresh sends about one request per object, so 200 objects take about 13 minutes.
@@ -119,5 +126,8 @@ import the objects again:
    terraform state rm <addresses>
    ```
 
-3. Run `terraform plan` with `gtm_imports.tf` in place, check that it only
-   imports objects, and apply it.
+3. Rename the copy of the import blocks back to `gtm_imports.tf`. Remove the
+   blocks of objects that are no longer in the configuration, and add blocks for
+   objects created since the export.
+4. Run `terraform plan`, check that it only imports objects, and apply it.
+5. Delete `gtm_imports.tf` again.

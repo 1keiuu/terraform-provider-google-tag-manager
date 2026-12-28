@@ -49,5 +49,8 @@ func run() error {
 		return err
 	}
 	fmt.Fprintf(os.Stderr, "Wrote %d files to %s. They contain GTM values in plain text; check them for secrets before committing.\n", len(files), *output)
+	if _, ok := files["gtm_imports.tf"]; ok {
+		fmt.Fprintln(os.Stderr, "After \"terraform apply\" has imported the objects, delete gtm_imports.tf: while it exists, removing a resource from the configuration fails.")
+	}
 	return nil
 }

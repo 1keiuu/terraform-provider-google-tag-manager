@@ -23,6 +23,18 @@ import (
 
 const exportWorkspaceLocal = "gtm_workspace"
 
+// exportImportsHeader explains why gtm_imports.tf must be deleted after the
+// import: an import block whose resource is later removed from the
+// configuration makes every plan fail.
+const exportImportsHeader = `# Import blocks written by gtm-export.
+#
+# Delete this file after "terraform apply" has imported the objects. While it
+# exists, removing a resource from the configuration fails with
+# "Configuration for import target does not exist" instead of deleting the
+# object. To import another workspace, run gtm-export again.
+
+`
+
 var (
 	exportWorkspacePattern = regexp.MustCompile(`^accounts/[0-9]+/containers/[0-9]+/workspaces/[0-9]+$`)
 	exportNameSeparators   = regexp.MustCompile(`[^a-z0-9]+`)
@@ -275,7 +287,7 @@ func renderExport(workspace string, objects map[string][]*exportedObject, names 
 		files[exported.typeName+".tf"] = hclwrite.Format(file.Bytes())
 	}
 	if content := imports.Bytes(); len(content) > 0 {
-		files["gtm_imports.tf"] = hclwrite.Format([]byte(strings.TrimRight(string(content), "\n") + "\n"))
+		files["gtm_imports.tf"] = hclwrite.Format([]byte(exportImportsHeader + strings.TrimRight(string(content), "\n") + "\n"))
 	}
 	return files, nil
 }
