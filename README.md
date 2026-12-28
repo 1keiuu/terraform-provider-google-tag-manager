@@ -70,7 +70,9 @@ authentication settings. The `credentials` attribute accepts inline service
 account or authorized user JSON. Credential files and Workload Identity
 Federation should be configured through Application Default Credentials using
 `GOOGLE_APPLICATION_CREDENTIALS`. OAuth access tokens and service account
-impersonation are also supported.
+impersonation are also supported. For local use, sign in with an OAuth client
+of your own: Google blocks the Tag Manager scopes for the default gcloud client.
+See [Authentication](docs/guides/getting-started.md#authentication).
 
 ```hcl
 resource "gtm_workspace" "site" {

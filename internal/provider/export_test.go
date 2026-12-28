@@ -189,7 +189,7 @@ func TestExportRendersReferences(t *testing.T) {
 		"gtm_workspace.tf":       {`gtm_workspace = "accounts/1/containers/2/workspaces/3"`},
 		"gtm_tag.tf":             {`[gtm_trigger.sign_up.trigger_id, "2147479553"]`, "gtm_folder.marketing.folder_id", "jsonencode("},
 		"gtm_custom_template.tf": {`file("${path.module}/templates/my_template.tpl")`},
-		"gtm_imports.tf":         {`"${local.gtm_workspace}/tags/10"`, `"${local.gtm_workspace}/built_in_variables/pageUrl"`},
+		"gtm_imports.tf":         {"# Delete this file after", `"${local.gtm_workspace}/tags/10"`, `"${local.gtm_workspace}/built_in_variables/pageUrl"`},
 	} {
 		for _, fragment := range fragments {
 			if !strings.Contains(string(files[name]), fragment) {

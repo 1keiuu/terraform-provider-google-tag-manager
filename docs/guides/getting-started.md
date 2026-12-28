@@ -6,18 +6,25 @@ description: |-
 
 # Getting Started
 
+Where to start depends on what you already have:
+
+- **No Google Tag Manager account yet.** Follow every section of this guide in
+  order.
+- **An existing container whose tags you want to manage.** Set up the
+  [Google Cloud project](#google-cloud-project) and
+  [authentication](#authentication), then follow
+  [Importing an Existing Container](importing-an-existing-container.md).
+  Adding the provider does not change the container.
+
 ## Prerequisites
 
 - Terraform 1.14 or later
-- A Google Cloud project with the Google Tag Manager API enabled
-- An existing Google Tag Manager account
-- A user or service account with access to the target account
+- A Google account with access to the Google Tag Manager account, or permission
+  to create one
+- The [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) for local use
+- Go, to run `gtm-export` when importing an existing container
 
-When using a service account, add its email address as a Google Tag Manager user
-and grant the Account and Container permissions required for the operations you
-will perform.
-
-## Initial account setup
+## Google Tag Manager account
 
 A Google Cloud project and a Google Tag Manager account are separate resources.
 Enabling the Google Tag Manager API in a Google Cloud project does not create a
@@ -29,17 +36,77 @@ Manager](https://support.google.com/tagmanager/answer/14842164?hl=en). The
 `gtm_account_settings` resource manages settings on that existing account, and
 `gtm_container` creates additional containers under it.
 
+## Google Cloud project
+
+API requests are counted against a Google Cloud project, which must have the
+Google Tag Manager API enabled. Any project you can manage works.
+
+1. [Create a project](https://console.cloud.google.com/projectcreate), or select
+   an existing one.
+2. Enable the [Google Tag Manager API](https://console.cloud.google.com/apis/library/tagmanager.googleapis.com)
+   in it, or run:
+
+   ```shell
+   gcloud services enable tagmanager.googleapis.com --project PROJECT_ID
+   ```
+
+The standard quota is 0.25 requests per second, which the provider follows by
+default. See `requests_per_second` in the [provider documentation](../index.md).
+
 ## Authentication
 
-For local development, use Application Default Credentials.
+### Local use
+
+Use Application Default Credentials (ADC) with an OAuth client of your own.
+Google blocks the Tag Manager scopes for the default client of
+`gcloud auth application-default login`: the sign-in shows "This app is
+blocked", so `--scopes` alone does not work.
+
+In the project from the previous section, open
+[Google Auth Platform](https://console.cloud.google.com/auth/overview):
+
+1. Create the app configuration. Choose **External** as the audience, unless
+   every user is in your Google Workspace organization.
+2. Under **Audience**, add your Google account as a test user.
+3. Under **Clients**, create a client with the application type
+   **Desktop app**, and download its JSON file.
+
+Sign in with that client:
 
 ```shell
 gcloud auth application-default login \
-  --scopes=https://www.googleapis.com/auth/tagmanager.readonly,https://www.googleapis.com/auth/tagmanager.edit.containers
+  --client-id-file=client_secret.json \
+  --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/tagmanager.readonly,https://www.googleapis.com/auth/tagmanager.edit.containers
 ```
 
-In CI, use Workload Identity Federation or service account impersonation. JSON
-configured through `credentials` or `GOOGLE_CREDENTIALS` must contain service
+- Choose the Google account that has access to the Tag Manager account.
+- Google warns that it has not verified the app, because you created it. Continue
+  to sign in.
+- Select every permission on the consent screen, including Tag Manager.
+- `cloud-platform` is required by gcloud. Requests are counted against the project
+  that owns the client, so you do not need to set a quota project.
+
+Notes:
+
+- While the app's publishing status is **Testing**, the sign-in expires after
+  about seven days. Run the command again to renew it.
+- The sign-in replaces your existing ADC, which other tools on the machine may
+  also use. Run `gcloud auth application-default login` again to restore your
+  usual account.
+- The JSON file contains the client secret. Do not commit it.
+
+For a short test, an OAuth access token also works: set it in
+`GOOGLE_OAUTH_ACCESS_TOKEN`. Access tokens expire after one hour.
+
+### CI
+
+In CI, use Workload Identity Federation or service account impersonation. Add
+the service account's email address as a user in Google Tag Manager and grant
+the Account and Container permissions required for the operations you will
+perform. If Google Tag Manager rejects the address as not matching a Google
+account, use an OAuth client as described above instead.
+
+JSON configured through `credentials` or `GOOGLE_CREDENTIALS` must contain service
 account or authorized user credentials. Credential files and Workload Identity
 Federation should be configured through Application Default Credentials using
 `GOOGLE_APPLICATION_CREDENTIALS`.

@@ -25,7 +25,11 @@ All notable changes to this project are documented in this file.
 ### Added
 
 - The `gtm-export` command, which writes the configuration and `import` blocks for every object in an existing
-  workspace, and a guide for importing an existing container.
+  workspace, and a guide for importing an existing container. `gtm_imports.tf` and the command output say to
+  delete the file after the import, because a leftover `import` block makes removing its resource fail.
+- Getting Started covers creating the Google Cloud project and local sign-in with your own OAuth client. The
+  previous `gcloud auth application-default login --scopes` command was rejected by gcloud without the
+  `cloud-platform` scope, and Google blocks the Tag Manager scopes for the default gcloud client.
 - Example usage for containers, account settings, folders, built-in variables, triggers and tags, and import
   instructions for every resource in the documentation. The existing examples were not shown before.
 - The discovery drift workflow writes the added and removed API methods, schemas and fields to the job summary.
